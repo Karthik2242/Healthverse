@@ -40,7 +40,28 @@ const FAQS: FaqEntry[] = [
   },
 ];
 
-/** FAQ — Figma node 1050:6950. */
+/**
+ * FAQ — Figma node 1050:6950; desktop measured at 1280.
+ *
+ * The desktop list is 1120 wide inside the 1152 content box and its rows run
+ * question (1072, fill) + 24 gap + 24 chevron. Row rhythm is unchanged from
+ * mobile: the list gaps 12 and every row but the first carries 24px of top
+ * padding with the divider drawn at its edge.
+ *
+ * That 1120 is a WIDTH, not an inset: the list starts flush with the section
+ * heading, as Figma draws it and as every other section on the page does, and
+ * simply stops 32px short of the content box's right edge — the same way the
+ * brand tiles end at 1000.7 and the step tiles at 828. Expressing it as 16px
+ * of padding instead indented the rows past the heading.
+ *
+ * That reproduces Figma's 274 hug exactly. The pitch is 62, not the 60 the
+ * question's own 24px line box would suggest, because the chevron carries 2px
+ * of top padding to sit on the text's cap line — so a row is 26 and the list
+ * is 26 + 4 x 62 = 274, against a measured 62.5 pitch in the render.
+ *
+ * The answer's desktop fill is not visible in any of the supplied panels, so
+ * it stays Grey 700 as on mobile.
+ */
 export function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const panelPrefix = useId();
@@ -57,7 +78,7 @@ export function Faq() {
         Frequently Asked Questions
       </h2>
 
-      <ul className="flex flex-col gap-lg">
+      <ul className="flex flex-col gap-lg xl:max-w-[1120px]">
         {FAQS.map(({ question, answer }, index) => {
           const isOpen = openIndex === index;
           const panelId = `${panelPrefix}-panel-${index}`;
@@ -81,9 +102,9 @@ export function Faq() {
                 onClick={() => setOpenIndex(isOpen ? null : index)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                className="flex w-full items-start gap-md text-left"
+                className="flex w-full items-start gap-md text-left xl:gap-3xl"
               >
-                <span className="m-title-s-semibold flex-1 text-textcolor-grey-700-secondary">
+                <span className="m-title-s-semibold flex-1 text-textcolor-grey-700-secondary xl:d-title-s-medium">
                   {question}
                 </span>
                 <span className="shrink-0 pt-xxs">
@@ -98,8 +119,8 @@ export function Faq() {
               {isOpen && (
                 /* 32px right inset keeps the answer in the same column as the
                    question: 8px gap plus the 24px chevron. */
-                <div id={panelId} className="mt-md pr-4xl">
-                  <p className="m-body-s-regular text-textcolor-grey-700-secondary">
+                <div id={panelId} className="mt-md pr-4xl xl:pr-6xl">
+                  <p className="m-body-s-regular text-textcolor-grey-700-secondary xl:d-caption-s-regular">
                     {answer}
                   </p>
                 </div>

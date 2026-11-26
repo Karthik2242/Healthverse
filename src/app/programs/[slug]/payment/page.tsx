@@ -24,5 +24,10 @@ export default async function PaymentPage({
   const program = findProgram(slug);
   if (!program) notFound();
 
-  return <PaymentHandoff slug={slug} amount={program.details.buy?.now ?? ""} />;
+  return (
+    <PaymentHandoff
+      slug={slug}
+      amount={program.details.buy ? `₹${program.details.buy.total}` : ""}
+    />
+  );
 }

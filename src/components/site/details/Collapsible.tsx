@@ -32,7 +32,7 @@ export function Collapsible({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={id}
-          className="m-title-l-semibold flex w-full items-center justify-between text-left text-textcolor-grey-900-primary"
+          className="m-title-l-semibold flex w-full items-center justify-between text-left text-textcolor-grey-900-primary xl:d-title-s-medium"
         >
           {title}
           <IconArrowDown01

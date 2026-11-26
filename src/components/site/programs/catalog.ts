@@ -23,20 +23,27 @@ export type ProgramDetails = {
   /** Top bar title, e.g. "Cultfit Pass Pro" — shorter than the page heading
       and distinct from the card's name. */
   headerTitle: string;
-  /** Page heading, e.g. "Cultfit Pass Pro- 12 Months". */
+  /** Page heading, e.g. "Cultfit Pass Pro+ Onepass". */
   title: string;
+  /** Sits under the heading in its own line, e.g. "12 Months". */
+  duration: string;
   banner: { src: string; alt: string };
+  /** The 1280 banner, a different composition rather than a larger
+      crop of `banner`. Absent until that frame is exported. */
+  bannerWeb?: { src: string; alt: string };
   features: PlanFeature[];
   terms: string[];
   bill: { lines: { label: string; amount: string }[]; total: string } | null;
   reviews: ProgramReview[];
-  /** Sticky buy bar. */
-  buy: { was: string; discount: string; now: string } | null;
+  /** Sticky buy bar: one figure under a "Total Amount" label. */
+  buy: { total: string } | null;
 };
 
 export type Program = {
   slug: string;
-  card: ProgramCardProps;
+  /** The slug is supplied by the list from the Program itself, so the card
+      entries below do not repeat it. */
+  card: Omit<ProgramCardProps, "slug">;
   details: ProgramDetails;
 };
 
@@ -62,14 +69,18 @@ export const PROGRAMS: Program[] = [
       },
       name: "Cult Pro + OnePass",
       duration: "12 months",
-      price: "₹9,297 (including taxes)",
-      href: "/programs/cult-pro",
+      price: "₹9,297",
     },
     details: {
       headerTitle: "Cultfit Pass Pro",
-      title: "Cultfit Pass Pro- 12 Months",
+      title: "Cultfit Pass Pro+ Onepass",
+      duration: "12 Months",
       banner: {
         src: "/programs/details-cult-pro.webp",
+        alt: "By partner cult.fit Pro",
+      },
+      bannerWeb: {
+        src: "/programs/details-cult-pro-web.webp",
         alt: "By partner cult.fit Pro",
       },
       features: [
@@ -95,16 +106,15 @@ export const PROGRAMS: Program[] = [
         "The package will be activated within 3-5 working days.",
         "Payments once made are non-refundable.",
       ],
-      // Figma's numbers, reproduced verbatim as agreed. Note they disagree
-      // with the card (₹9,297) and with the buy bar (₹8,000); only this block
-      // is internally consistent, since 8,572 + 428 = 9,000.
+      // The updated page settles the pricing that used to disagree across
+      // three places: the card, this bill and the buy bar all read ₹9,297.
+      // The Taxes line is gone with it — MediBuddy Price is now the total.
       bill: {
         lines: [
           { label: "Original Price", amount: "10,000" },
-          { label: "MediBuddy Price", amount: "8,572" },
-          { label: "Taxes", amount: "428" },
+          { label: "MediBuddy Price", amount: "9,297" },
         ],
-        total: "9,000",
+        total: "9,297",
       },
       // PLACEHOLDER. The first entry is Figma's literal copy, but it
       // describes a doctor consultation, not a gym plan — it has clearly
@@ -126,8 +136,7 @@ export const PROGRAMS: Program[] = [
         { body: "[Review copy pending]" },
         { body: "[Review copy pending]" },
       ],
-      // Also verbatim: 23% off ₹10,000 is ₹7,700, not ₹8,000.
-      buy: { was: "10,000", discount: "23% OFF", now: "₹8,000" },
+      buy: { total: "9,297" },
     },
   },
   {
@@ -142,18 +151,20 @@ export const PROGRAMS: Program[] = [
       },
       name: "FITPASS",
       duration: "12 months",
-      price: "₹10,724 (including taxes)",
-      href: "/programs/fitpass",
+      price: "₹10,724",
     },
     details: {
       headerTitle: "FITPASS",
-      title: "FITPASS- 12 Months",
+      title: "FITPASS",
+      duration: "12 Months",
       banner: { src: "/programs/details-fitpass.webp", alt: "By partner FITPASS" },
       features: [],
       terms: [],
       bill: null,
       reviews: [],
-      buy: null,
+      // No bill breakdown yet, but the buy bar needs a total or the page the
+      // card now links to has no way to buy. This is the card's own price.
+      buy: { total: "10,724" },
     },
   },
   {
@@ -166,12 +177,12 @@ export const PROGRAMS: Program[] = [
       offer: { was: "₹14,092", now: "₹9,297" },
       name: "Cult Elite",
       duration: "12 months",
-      price: "₹15,225 (including taxes)",
-      href: "/programs/cult-elite",
+      price: "₹15,225",
     },
     details: {
       headerTitle: "Cult Elite",
-      title: "Cult Elite- 12 Months",
+      title: "Cult Elite",
+      duration: "12 Months",
       banner: {
         src: "/programs/details-cult-elite.webp",
         alt: "By partner cult.fit Elite",
@@ -180,7 +191,8 @@ export const PROGRAMS: Program[] = [
       terms: [],
       bill: null,
       reviews: [],
-      buy: null,
+      // As above: the card's own price, pending a real bill breakdown.
+      buy: { total: "15,225" },
     },
   },
 ];

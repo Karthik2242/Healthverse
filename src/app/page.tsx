@@ -16,7 +16,7 @@ export default function Home() {
       {/* The page gutter lives here, once, rather than on each section. The
           animated header and the footer are deliberately outside it: both are
           full-bleed blocks whose artwork runs to the edge of the frame. */}
-      <main className="px-xl">
+      <main className="px-xl xl:px-none">
         <FeaturedPrograms />
         <UserReviews />
         <BrowseByBrands />

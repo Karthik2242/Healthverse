@@ -7,7 +7,14 @@ import { IconArrowLeft02, IconCall } from "@/components/icons/header";
  * Deliberately NOT the homepage Header: this one is 48px rather than 64,
  * carries the programme name instead of the city, and drops the wallet.
  */
-export function DetailsHeader({ title }: { title: string }) {
+export function DetailsHeader({
+  title,
+  showCall = true,
+}: {
+  title: string;
+  /** The listing page drops it; the details page keeps it. */
+  showCall?: boolean;
+}) {
   return (
     <header className="flex h-12 w-full shrink-0 items-center justify-between bg-base-white px-xl py-lg">
       <div className="flex min-w-0 items-center gap-lg">
@@ -18,9 +25,11 @@ export function DetailsHeader({ title }: { title: string }) {
           {title}
         </p>
       </div>
-      <a href="tel:" aria-label="Call us" className="shrink-0">
-        <IconCall className="size-6 text-textcolor-grey-900-primary" />
-      </a>
+      {showCall && (
+        <a href="tel:" aria-label="Call us" className="shrink-0">
+          <IconCall className="size-6 text-textcolor-grey-900-primary" />
+        </a>
+      )}
     </header>
   );
 }

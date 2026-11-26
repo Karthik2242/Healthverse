@@ -56,7 +56,7 @@ export function CitySheet({
       onDismiss={onDismiss}
       dismissOnOutsideClick={dismissOnOutsideClick}
     >
-        <div className="flex flex-col gap-xl px-xl">
+        <div className="flex flex-col gap-xl px-xl md:px-3xl">
           <div className="flex flex-col gap-xl">
             <p className="flex items-center gap-xs">
               <IconLocation06 className="size-4 shrink-0 text-textcolor-grey-900-primary" />
@@ -88,7 +88,7 @@ export function CitySheet({
         </div>
 
         {/* Only the lists scroll, so the title and search stay reachable. */}
-        <div className="mt-xl flex min-h-0 flex-1 flex-col gap-xl overflow-y-auto px-xl">
+        <div className="mt-xl flex min-h-0 flex-1 flex-col gap-xl overflow-y-auto px-xl md:px-3xl">
           {popular.length > 0 && (
             <section className="flex flex-col gap-md">
               <h2 className="m-title-m-medium text-textcolor-grey-700-secondary">
@@ -96,7 +96,7 @@ export function CitySheet({
               </h2>
               {/* Four per row, matching the frame; a filtered result may be
                   shorter, so the row is a grid rather than space-between. */}
-              <ul className="grid grid-cols-4 gap-y-xl">
+              <ul className="grid grid-cols-4 gap-y-xl md:grid-cols-8 md:gap-y-0">
                 {popular.map((city) => (
                   <li key={city.name} className="flex justify-center">
                     <button
@@ -153,11 +153,24 @@ export function CitySheet({
                         <span className="m-body-m-regular text-textcolor-grey-900-primary">
                           {city.name}
                         </span>
-                        {/* The Sep26 sheet (1172:40186) replaced the programme
-                            count with a plain availability tag, mirroring the
-                            Coming Soon one. `programs` still carries the count
-                            — it is simply no longer shown. */}
-                        <span className="m-label-s-medium rounded-xl bg-success-100 px-[0.625rem] py-xs text-textcolor-green-700">
+                        {/* The Sep26 sheet replaced the programme count with a
+                            plain availability tag, mirroring the Coming Soon
+                            one. `programs` still carries the count — it is
+                            simply no longer shown.
+
+                            The in-review revision (349:5868) lightens the fill
+                            from success/100 to success/50; everything else in
+                            that node matches what is already here.
+
+                            The desktop node (349:12496) still draws the old
+                            "12 programs" counts instead of this pill. That is
+                            a deliberate divergence, confirmed with the
+                            designer: the pill wins at every width, because
+                            the two nodes contradict each other and the counts
+                            in OTHER_CITIES are placeholder values rather than
+                            real inventory. Do not "restore" them from the
+                            desktop node without real data. */}
+                        <span className="m-label-s-medium rounded-xl bg-success-50 px-[0.625rem] py-xs text-textcolor-green-700">
                           Available
                         </span>
                       </button>

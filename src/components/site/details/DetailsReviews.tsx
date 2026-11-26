@@ -5,13 +5,13 @@ import type { ProgramReview } from "@/components/site/programs/catalog";
 /** Review card on the details page — Figma node 1163:26371, 300x176. */
 function DetailsReviewCard({ body, author }: ProgramReview) {
   return (
-    <article className="flex h-full w-[300px] flex-col justify-center gap-xl rounded-xl px-lg py-xl inset-ring-1 inset-ring-gray-light-mode-50">
+    <article className="flex h-full w-[300px] flex-col justify-center gap-xl rounded-xl px-lg py-xl inset-ring-1 inset-ring-gray-light-mode-50 xl:w-[328px]">
       {author && (
         <div className="flex w-full items-center gap-lg">
           <Avatar size={48} />
           <div className="flex min-w-0 flex-1 items-start gap-lg">
             <div className="flex min-w-0 flex-1 flex-col">
-              <p className="m-title-m-medium truncate text-textcolor-grey-900-primary">
+              <p className="m-title-m-medium truncate text-textcolor-grey-900-primary xl:d-title-s-semibold">
                 {author.name}
               </p>
               <p className="m-caption-s-regular text-textcolor-grey-700-secondary">

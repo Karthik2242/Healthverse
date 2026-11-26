@@ -29,6 +29,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import hero_layout as L            # noqa: E402
+import hero_layout_web as W        # noqa: E402
 import hero_motion as M            # noqa: E402
 
 from PIL import Image              # noqa: E402
@@ -266,26 +267,9 @@ def node_rules(node_id, name, role, props):
 # artefacts
 # --------------------------------------------------------------------------
 
-def build_sprites():
-    sizes = L.icon_render_size()
-    rows, total = [], 0
-    os.makedirs(WEBP_OUT, exist_ok=True)
-    for icon in sorted(L.SPRITES):
-        sheet_name = L.SPRITES[icon][0]
-        sheet = Image.open(os.path.join(SHEETS, sheet_name)).convert("RGBA")
-        x, y, w, h = L.sprite_crop(icon, sheet.width, sheet.height)
-        box = (max(0, round(x)), max(0, round(y)),
-               min(sheet.width, round(x + w)), min(sheet.height, round(y + h)))
-        draw_w, draw_h = sizes[icon]
-        target = (round(draw_w * SCALE), round(draw_h * SCALE))
-        out = sheet.crop(box).resize(target, Image.LANCZOS)
-        path = os.path.join(WEBP_OUT, f"object-{icon}.webp")
-        out.save(path, "WEBP", quality=90, method=6)
-        kb = os.path.getsize(path) / 1024
-        total += kb
-        rows.append(f"  object-{icon + '.webp':<18} {target[0]:>3}x{target[1]:<4} "
-                    f"{kb:5.1f} KB  from {sheet_name} {box}")
-    return rows, total
+# Sprite cutting lived here. With the objects gone there is nothing to cut;
+# scripts/extract-hero-objects.py still does it from the Figma sheets if the
+# objects ever come back, and the WebPs it produced are still in public/hero.
 
 
 def build_spec():
@@ -340,16 +324,6 @@ def build_spec():
     ]
     assert abs(rw - rh) < 1e-6, "ring must be square"
 
-    bx, by, bw, _bh = L.place(L.BADGE["box"])
-    lines += [
-        "export const BADGE = {",
-        f"  left: {n(bx)}, top: {n(by)}, width: {n(bw)},",
-        f"  iconSize: {L.BADGE['icon_size']}, gap: {L.BADGE['gap']},",
-        f"  text: {quoted(L.BADGE['text'])},",
-        "} as const;",
-        "",
-    ]
-
     hx, hy, hw, _hh = L.place(L.HERO_WORD["box"])
     lines += [
         "export const HERO_WORD = {",
@@ -403,7 +377,75 @@ def build_spec():
         lines.append(entry(id=quoted(obj["id"]), icon=quoted(obj["icon"]),
                            left=n(x), top=n(y), width=n(w), height=n(h)))
     lines.append("];")
+
+    lines += web_lines(entry, n, quoted)
     return "\n".join(lines) + "\n"
+
+
+def web_lines(entry, n, quoted):
+    """The desktop frame's geometry, same shapes as the mobile constants.
+
+    Only positions and sizes differ between the breakpoints — the motion
+    tracks animate opacity and *deltas*, so one set of @keyframes drives
+    both and nothing here touches the CSS.
+    """
+    rx, ry, rw, rh = W.place(W.RING["box"])
+    assert abs(rw - rh) < 1e-6, "ring must be square"
+    hx, hy, hw, _hh = W.place(W.HERO_WORD["box"])
+
+    lines = [
+        "",
+        "/* ---------------------------------------------------------------",
+        "   Desktop — Figma `header/ animation-web`, 1152x380.",
+        "",
+        "   RECONSTRUCTED, NOT TRANSCRIBED. No node id was available for this",
+        "   frame, so scripts/hero_layout_web.py measures it off Figma's own",
+        "   render and derives the rest from the mobile relationships. That",
+        "   file records the confidence of each figure; the ring and the tag",
+        "   are measurement-backed, the proof lines are an assumption.",
+        "   --------------------------------------------------------------- */",
+        "",
+        f"export const WEB_FRAME_WIDTH = {W.FRAME_WIDTH};",
+        f"export const WEB_FRAME_HEIGHT = {W.FRAME_HEIGHT};",
+        "",
+        "export const WEB_RING = {",
+        f"  left: {n(rx)}, top: {n(ry)}, size: {n(rw)},",
+        f"  outer: {{ r: {n(W.RING['outer']['r'])}, "
+        f"width: {n(W.RING['outer']['stroke_width'])}, "
+        f"opacity: {W.RING['outer']['opacity']} }},",
+        f"  inner: {{ r: {n(W.RING['inner']['r'])}, "
+        f"width: {n(W.RING['inner']['stroke_width'])}, "
+        f"opacity: {W.RING['inner']['opacity']} }},",
+        f"  dot: {{ cx: {n(W.RING['dot']['cx'])}, cy: {n(W.RING['dot']['cy'])}, "
+        f"r: {n(W.RING['dot']['r'])}, opacity: {W.RING['dot']['opacity']} }},",
+        "} as const;",
+        "",
+        "export const WEB_HERO_WORD = {",
+        f"  left: {n(hx)}, top: {n(hy)}, width: {n(hw)},",
+        f"  text: {quoted(W.HERO_WORD['text'])},",
+        f"  shadow: {quoted(W.HERO_WORD['shadow'])},",
+        "} as const;",
+        "",
+        "export const WEB_TAGS: HeroTag[] = [",
+    ]
+    for tag in W.TAGS:
+        x, y, w, h = W.place(tag["box"], W.TAG_ROTATION)
+        lines.append(entry(id=quoted(tag["id"]), text=quoted(tag["text"]),
+                           token=quoted(tag["token"]),
+                           left=n(x), top=n(y), width=n(w), height=n(h)))
+    lines += [
+        "];",
+        "",
+        "/** Centred full-width lines: the web frame draws no proof boxes to",
+        "    copy, so none are invented. See hero_layout_web.PROOF_PLATEAU_Y. */",
+        "export const WEB_PROOFS: HeroProof[] = [",
+    ]
+    for proof in W.PROOFS:
+        x, y, w, _h = W.place(proof["box"])
+        lines.append(entry(id=quoted(proof["id"]), text=quoted(proof["text"]),
+                           left=n(x), top=n(y), width=n(w)))
+    lines.append("];")
+    return lines
 
 
 REST_ROTATION = {obj["node"]: obj["rest_rotation"] for obj in L.OBJECTS}
@@ -478,16 +520,11 @@ def main():
     if not os.path.isdir(SHEETS):
         sys.exit(f"missing {SHEETS} — re-download the Figma sprite sheets first")
 
-    problems = M.validate()
+    problems = M.validate() + [f"web layout: {p}" for p in W.check()]
     if problems:
         for line in problems:
             print("FAIL", line)
         sys.exit("motion spec is malformed")
-
-    rows, total = build_sprites()
-    print("sprites")
-    print("\n".join(rows))
-    print(f"  {'total':<18} {total:.0f} KB (sheets were ~2.5 MB)\n")
 
     os.makedirs(os.path.dirname(SPEC_OUT), exist_ok=True)
     spec = build_spec()

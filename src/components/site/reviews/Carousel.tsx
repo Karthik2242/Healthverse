@@ -63,7 +63,7 @@ export function Carousel({
           sync and the jump target are wrong. */}
       <div
         ref={scroller}
-        className="relative -mr-xl flex snap-x snap-mandatory gap-lg overflow-x-auto pr-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative -mr-xl flex snap-x snap-mandatory gap-lg overflow-x-auto pr-xl [scrollbar-width:none] xl:mr-none xl:pr-none [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, i) => (
           <div key={i} className="shrink-0 snap-start">

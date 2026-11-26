@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IconCancel01 } from "@/components/icons/buy-sheet";
 import { IconArrowLeft02 } from "@/components/icons/header";
 import {
   IconCheckmarkCircle02,
@@ -47,7 +48,7 @@ export default async function ConfirmationPage({
     <>
       {/* 64px here, against the details page's 48 — Figma gives this screen
           the taller Header_Cart variant (1050:15223). */}
-      <header className="flex h-16 w-full shrink-0 items-center justify-between bg-base-white px-xl py-md shadow-elevation-1">
+      <header className="flex h-16 w-full shrink-0 items-center justify-between bg-base-white px-xl py-md shadow-elevation-1 xl:hidden">
         <div className="flex min-w-0 items-center gap-md">
           <Link href={`/programs/${slug}`} aria-label="Back" className="shrink-0">
             <IconArrowLeft02 className="size-6 text-textcolor-grey-900-primary" />
@@ -61,7 +62,26 @@ export default async function ConfirmationPage({
         </button>
       </header>
 
-      <main className="flex flex-1 flex-col gap-xl px-xl pt-3xl pb-32">
+      {/* At 1280 the confirmation is a modal, so it gets the same scrim every
+          other modal has — BottomSheet's `bg-black/70` at desktop. `contents`
+          below that breakpoint keeps the wrapper out of the layout entirely,
+          so the mobile full-screen page is unaffected. `overflow-y-auto` is
+          for viewports shorter than the card. */}
+      <div className="contents xl:fixed xl:inset-0 xl:z-50 xl:grid xl:place-items-center xl:overflow-y-auto xl:bg-black/70">
+        {/* Figma's 891x728 card, centred, with the Track Request button inside
+            it rather than in a sticky footer. Padding 24/32 and gap 24 are the
+            node's own. */}
+        <div className="flex flex-1 flex-col xl:my-4xl xl:w-[891px] xl:flex-none xl:gap-3xl xl:rounded-xl xl:bg-base-white xl:px-3xl xl:py-4xl xl:shadow-drop-normal">
+        {/* The close control belongs to the card, so it only exists at 1280. */}
+        <Link
+          href="/"
+          aria-label="Close"
+          className="hidden self-end text-textcolor-grey-900-primary xl:block"
+        >
+          <IconCancel01 className="size-6" />
+        </Link>
+
+      <main className="flex flex-1 flex-col gap-xl px-xl pt-3xl pb-32 xl:flex-none xl:p-none">
         <div className="flex flex-col gap-[0.625rem]">
           <div className="flex w-full flex-col items-center justify-center gap-md">
             {/* The rotated green squircle, with the tick knocked out of a
@@ -119,8 +139,10 @@ export default async function ConfirmationPage({
         ))}
       </main>
 
-      <div className="sticky bottom-0 flex w-full flex-col items-center justify-center bg-base-white p-xl shadow-elevation-3">
+      <div className="sticky bottom-0 flex w-full flex-col items-center justify-center bg-base-white p-xl shadow-elevation-3 xl:static xl:p-none xl:shadow-none">
         <TrackRequestButton slug={slug} />
+      </div>
+        </div>
       </div>
     </>
   );

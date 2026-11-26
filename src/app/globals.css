@@ -304,6 +304,14 @@
      frame is set in one place. */
   --container-frame: 22.5rem;
   --container-frame-content: 20.5rem;
+
+  /* --- Web frame ----------------------------------------------------------
+     Also not a Figma token. 1280 is the desktop artboard; the animated
+     header's own frame is 1152, which is 1280 less a 64px gutter each side
+     (--spacing-7xl), so the page pads by that and the header fills the
+     content box. */
+  --container-web: 80rem;
+  --container-web-content: 72rem;
 }
 
 /* ==========================================================================
@@ -411,6 +419,14 @@
     letter-spacing: 0;
   }
 
+  /* Figma: Mobile/M-Title/L-medium — 16/24 */
+  .m-title-l-medium {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
   /* Figma: Mobile/M-Title/L-semibold — 16/24 */
   .m-title-l-semibold {
     font-size: 1rem;
@@ -487,6 +503,30 @@
     font-weight: 700;
     letter-spacing: 0.0175rem;
   }
+
+  /* --- the same two styles in the 1152x380 web frame --------------------
+     Both are RECONSTRUCTED from Figma's render of `header/ animation-web`,
+     not read from the node — scripts/hero_layout_web.py records how. The
+     tracking is mobile's in em (-0.03 and 0.01), re-expressed at the larger
+     size, so the letterfit is unchanged. */
+
+  /* 60/65, tracking -1.8px. The measured ink implies 59.3px; 60 is the only
+     token in range and the 1.2% is left to Figma-vs-Chrome rasterising. */
+  .hero-word-bold-web {
+    font-size: 3.75rem;
+    line-height: 4.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.1125rem;
+  }
+
+  /* 35/45, tracking 0.35px — a uniform 1.25x of the mobile tag, which two
+     independent measurements agree on. */
+  .hero-tag-bold-web {
+    font-size: 2.1875rem;
+    line-height: 2.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.021875rem;
+  }
 }
 
 /* ==========================================================================
@@ -525,4 +565,104 @@ body {
    from the DOM once the store has been read. */
 html[data-has-city] [data-city-gate] {
   display: none;
+}
+
+/* ==========================================================================
+   Desktop type scale — Figma's parallel `Desktop/` family.
+
+   These are @utility, not `@layer components` like the Mobile styles above,
+   for one reason: a screen that steps from a Mobile style up to a Desktop one
+   writes `md:d-title-s-medium`, and Tailwind v4 only generates variants for
+   utilities it knows about. A plain class in @layer components has no `md:`
+   form — it silently does nothing, which is exactly how the desktop listing
+   card first came out with mobile type.
+
+   Utilities also sort after components, so the md: form wins over the Mobile
+   class it is layered on top of.
+
+   Several values coincide with a Mobile style — D-Title/S-medium is 16/24 and
+   so is M-Title/L-medium — but they are separate styles in Figma and get
+   separate names here: the name records which one a screen was built from.
+   ========================================================================== */
+
+/* Figma: Desktop/D-Title/M-semibold — 20/28 */
+@utility d-title-m-semibold {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Figma: Desktop/D-Title/S-medium — 16/24 */
+@utility d-title-s-medium {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Figma: Desktop/D-Title/S-semibold — 16/24 */
+@utility d-title-s-semibold {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Figma: Desktop/D-Label/S-semibold — 14/20 */
+@utility d-label-s-semibold {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Figma: Desktop/D-Label/S-medium — 14/20 */
+@utility d-label-s-medium {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* --- Footer display sizes, 1280 -------------------------------------------
+   Lora, and like .marketing-display-xs-* these are OUR names: the desktop
+   footer's panels show no text style, only metrics set on the layer (Lora
+   SemiBold 32/28 and Lora Regular 24/28). Both line heights really are 28 —
+   tighter than the 32px size, which is why the title hugs to 28.
+
+   @utility rather than a component class so `xl:` generates: a screen that
+   steps the footer up writes `xl:marketing-display-lg-semibold`, and a plain
+   class in @layer components has no variant form. */
+
+@utility marketing-display-lg-semibold {
+  font-family: var(--font-marketing);
+  font-size: 2rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+@utility marketing-display-md-regular {
+  font-family: var(--font-marketing);
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Figma: Desktop/D-Caption/S-regular — 14/20 */
+@utility d-caption-s-regular {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Figma: Desktop/D-Caption/XS-semibold — 12/16 */
+@utility d-caption-xs-semibold {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }

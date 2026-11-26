@@ -14,18 +14,30 @@ import Image from "next/image";
  * `object-cover` is wrong here: it would scale the 29x37 artwork to 48x61
  * and crop the head.
  */
+const SIZE_CLASS = { 40: "size-10", 44: "size-11", 48: "size-12" } as const;
+const SIZE_CLASS_AT_XL = {
+  40: "xl:size-10",
+  44: "xl:size-11",
+  48: "xl:size-12",
+} as const;
+
 export function Avatar({
   size = 48,
+  xlSize,
   src = "/reviews/avatar-placeholder.svg",
 }: {
-  size?: 40 | 48;
+  size?: 40 | 44 | 48;
+  /** Diameter from the xl breakpoint (1280) up, when it differs from `size`. */
+  xlSize?: 40 | 44 | 48;
   src?: string;
 }) {
+  /* The illustration is positioned in percentages, so the circle can take any
+     diameter and the artwork follows without a second set of insets. */
   return (
     <span
       className={`relative block shrink-0 overflow-clip rounded-full bg-gray-light-mode-50 ${
-        size === 40 ? "size-10" : "size-12"
-      }`}
+        SIZE_CLASS[size]
+      }${xlSize ? ` ${SIZE_CLASS_AT_XL[xlSize]}` : ""}`}
     >
       <Image
         src={src}

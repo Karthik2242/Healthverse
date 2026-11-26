@@ -12,6 +12,8 @@ type BottomSheetProps = {
   dismissOnOutsideClick?: boolean;
   /** Extra classes for the card, e.g. its max height. */
   className?: string;
+  /** The filter sheet's design draws no drag handle. */
+  showHandle?: boolean;
   children: React.ReactNode;
 };
 
@@ -23,12 +25,20 @@ type BottomSheetProps = {
  * Figma draws the card the same way everywhere (1050:8752, 1172:40186,
  * 1050:14266): 24px top corners, Drop shadow/Normal, 24px bottom padding and
  * a 40x4 handle in a 16/12 well.
+ *
+ * From `md` up it becomes a centred modal instead (349:12496): 750px wide,
+ * all four corners rounded, no handle, over a darker backdrop. Those figures
+ * are measured off Figma's 1280 render — the node itself was too large for
+ * get_design_context and the quota ran out before it could be split — so
+ * they carry a pixel or so of tolerance. The md breakpoint is mine: the
+ * design specifies 360 and 1280 and nothing between.
  */
 export function BottomSheet({
   labelledBy,
   onDismiss,
   dismissOnOutsideClick = false,
   className = "max-h-[75%]",
+  showHandle = true,
   children,
 }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -98,7 +108,7 @@ export function BottomSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 mx-auto flex w-(--container-frame) items-end bg-black/60"
+      className="fixed inset-0 z-50 mx-auto flex w-full max-w-(--container-frame) items-end bg-black/60 md:max-w-full md:items-center md:justify-center md:bg-black/70"
       onPointerDown={
         outside
           ? (event) => {
@@ -121,12 +131,15 @@ export function BottomSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={`flex w-full flex-col overflow-clip rounded-tl-4xl rounded-tr-4xl bg-base-white pb-3xl shadow-drop-normal ${className}`}
+        className={`flex w-full flex-col overflow-clip rounded-tl-4xl rounded-tr-4xl bg-base-white pb-3xl shadow-drop-normal md:w-[750px] md:rounded-xl md:pt-4xl ${className}`}
       >
-        {/* Decorative: the sheet is dismissed by its own controls. */}
-        <div aria-hidden className="flex justify-center px-xl py-lg">
-          <span className="h-1 w-10 rounded-full bg-gray-light-mode-100" />
-        </div>
+        {/* Decorative, and a bottom-sheet affordance only: the desktop
+            dialog is centred and has no handle. */}
+        {showHandle && (
+          <div aria-hidden className="flex justify-center px-xl py-lg md:hidden">
+            <span className="h-1 w-10 rounded-full bg-gray-light-mode-100" />
+          </div>
+        )}
         {children}
       </div>
     </div>

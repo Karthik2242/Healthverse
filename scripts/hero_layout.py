@@ -32,14 +32,14 @@ Two coordinate conventions need unpicking before the numbers are usable:
   * The frame's top 28px is a device status bar. Header.tsx already omits its
     equivalent, on the grounds that a web page cannot draw a real status bar
     and a mocked one misleads on a device. The same applies here, so every y
-    is shifted up by TOP_INSET and the rendered frame is 360x367.
+    is shifted up by TOP_INSET and the rendered frame is 360x237.
 """
 
 import math
 
 FRAME_WIDTH = 360
 TOP_INSET = 28          # device status bar, not rendered
-FRAME_HEIGHT = 395 - TOP_INSET
+FRAME_HEIGHT = 265 - TOP_INSET
 
 # Figma: brand-blue/Gradients - Brand/Dark/900 -> 700 (45deg).
 # Verified against the exported raster: its bottom-left pixel is #002869 and
@@ -53,23 +53,21 @@ BACKGROUND = {
 }
 
 # Figma: node 1208:3053, transcribed from the exported ring.svg.
+# Measured off the 265 frame: the outer circle spans x 88.5..272 and
+# y 73..252, so ~180 across, centred on (180, 162). Scaled uniformly from the
+# 292 original by 0.616438. This is the least certain figure on the page — the
+# strokes are 7-14% white, so it came from a contrast-boosted screenshot
+# rather than the node.
 RING = {
-    "box": (34, 88, 292, 292),      # x, y, w, h — unrotated
-    "outer": {"r": 141.576, "stroke_width": 8.84848, "opacity": 0.07},
-    "inner": {"r": 115.252, "stroke_width": 1.32727, "opacity": 0.14},
-    "dot": {"cx": 146, "cy": 4.42424, "r": 4.42424, "opacity": 0.35},
+    "box": (90, 72, 180, 180),      # x, y, w, h — unrotated
+    "outer": {"r": 87.2729, "stroke_width": 5.4545, "opacity": 0.07},
+    "inner": {"r": 71.0458, "stroke_width": 0.8182, "opacity": 0.14},
+    "dot": {"cx": 90.0000, "cy": 2.7273, "r": 2.7273, "opacity": 0.35},
 }
 
-BADGE = {
-    "box": (89, 128, 182, 20),
-    "icon_size": 16,
-    "icon_offset_y": 2,             # icon sits 2px below the text box top
-    "gap": 4,                       # text starts at x=20, icon is 16 wide
-    "text": "MediBuddy Assured",    # rendered uppercase via the type style
-}
 
 HERO_WORD = {
-    "box": (75, 228, 209, 48),
+    "box": (75, 159, 209, 48),
     "text": "programs",
     # Figma: 0px 4px 0px #1b1b1b, 0px 10px 18px rgba(0,0,0,0.35)
     "shadow": "0 4px 0 #1b1b1b, 0 10px 18px rgb(0 0 0 / 0.35)",
@@ -83,112 +81,66 @@ HERO_WORD = {
 TAG_ROTATION = -2
 TAGS = [
     {"id": "1", "node": "1208:3171", "text": "GENUINE",
-     "box": (90, 161, 179.49694640934467, 52.18408887088299),
+     "box": (90, 100, 179.49694640934467, 52.18408887088299),
      "token": "yellow-100", "figma": "colors/yellow/100"},
     {"id": "2", "node": "1208:3156", "text": "AFFORDABLE",
-     "box": (64, 160, 231.46527011692524, 53.99886263906956),
+     "box": (64, 99, 231.46527011692524, 53.99886263906956),
      "token": "success-100", "figma": "colors/success/100"},
     {"id": "3", "node": "1208:3140", "text": "EASY-PAY",
-     "box": (90, 160, 179.49694640934467, 52.18408887088299),
+     "box": (90, 99, 179.49694640934467, 52.18408887088299),
      "token": "warning-100", "figma": "colors/warning/100"},
     {"id": "4", "node": "1208:3125", "text": "TRUSTED",
-     "box": (93, 161, 174.4999922066927, 52.00959139317274),
+     "box": (93, 100, 174.4999922066927, 52.00959139317274),
      "token": "pink-100", "figma": "colors/pink/100"},
 ]
 
 # Unrotated text nodes, so `box` is exact. Each pairs with the tag of the same
 # index: "GENUINE programs / Directly from cult.fit, FITPASS and more".
+#
+# The y values are the 395-frame originals shifted up by PROOF_SHIFT. Figma's
+# 265 frame does not show the proof lines, so this is the one position on the
+# page that is derived rather than transcribed — see PROOF_SHIFT below.
+# How far the proof lines move with the frame. The hero word went from y 228
+# to y 159 when the frame shrank to 265, so the proofs take the same -69 and
+# Figma's own 18px gap between a word and its proof line survives untouched.
+# Derived, not transcribed: the 265 frame does not draw these lines at all,
+# and the alternative was inventing a y. Replace with the real value if the
+# design grows one.
+PROOF_SHIFT = -69
+
 PROOFS = [
-    {"id": "1", "node": "1208:3111", "box": (39, 295, 282, 20),
+    {"id": "1", "node": "1208:3111", "box": (39, 295 + PROOF_SHIFT, 282, 20),
      "text": "Directly from cult.fit, FITPASS and more"},
-    {"id": "2", "node": "1208:3098", "box": (132, 302, 96, 20),
+    {"id": "2", "node": "1208:3098", "box": (132, 302 + PROOF_SHIFT, 96, 20),
      "text": "at best prices"},
-    {"id": "3", "node": "1208:3085", "box": (71, 294, 217, 20),
+    {"id": "3", "node": "1208:3085", "box": (71, 294 + PROOF_SHIFT, 217, 20),
      "text": "pay with UPI, card and wallets"},
-    {"id": "4", "node": "1208:3072", "box": (81, 294, 197, 20),
+    {"id": "4", "node": "1208:3072", "box": (81, 294 + PROOF_SHIFT, 197, 20),
      "text": "over 12,000+ already joined"},
 ]
 
-# The sixteen floating objects. `box` is the bounding box from get_metadata;
-# `rest_rotation` is the node's plateau rotation, which is what that bounding
-# box reflects, so unrotate(box, rest_rotation) recovers the true size.
-# `icon` names one of the eight sprites extracted by build-hero-animated.py —
-# the 16 objects reuse them at different sizes.
-#
-# Listed in Figma's own back-to-front order, which is also the render order:
-# phase 4 sits furthest back, phase 1 nearest the front.
-OBJECTS = [
-    {"id": "4-1", "node": "1208:3206", "icon": "award",
-     "box": (18, 100, 58.109, 58), "rest_rotation": 0},
-    {"id": "4-2", "node": "1208:3237", "icon": "shield",
-     "box": (284, 181, 64.817, 64.817), "rest_rotation": 27.715},
-    {"id": "4-3", "node": "1208:3268", "icon": "verified",
-     "box": (30, 301, 72.026, 72.61), "rest_rotation": -12.865},
-    {"id": "4-4", "node": "1208:3299", "icon": "runner",
-     "box": (234, 334, 61.52, 61.465), "rest_rotation": 19.826},
-
-    {"id": "3-4", "node": "1208:3330", "icon": "shield",
-     "box": (255, 323, 37.81, 37.81), "rest_rotation": 27.715},
-    {"id": "3-2", "node": "1208:3363", "icon": "check",
-     "box": (290.49, 175.49, 61.704, 61.704), "rest_rotation": 20.365},
-    {"id": "3-1", "node": "1208:3394", "icon": "price-tag",
-     "box": (9.75, 117.73, 83.138, 83.138), "rest_rotation": 33.462},
-    {"id": "3-3", "node": "1208:3421", "icon": "wallet",
-     "box": (65.73, 324.73, 70.097, 70.097), "rest_rotation": -24.261},
-
-    {"id": "2-1", "node": "1208:3449", "icon": "wallet",
-     "box": (28.93, 130.06, 58.193, 58.193), "rest_rotation": -24.261},
-    {"id": "2-2", "node": "1208:3481", "icon": "price-tag",
-     "box": (279, 103, 76.656, 76.656), "rest_rotation": 70.391},
-    {"id": "2-4", "node": "1208:3512", "icon": "discount",
-     "box": (271, 296, 62.035, 62.035), "rest_rotation": -23.957},
-    {"id": "2-3", "node": "1208:3541", "icon": "check",
-     "box": (41.84, 297.84, 60.521, 60.521), "rest_rotation": -18.069},
-
-    {"id": "1-1", "node": "1208:3567", "icon": "verified",
-     "box": (6, 76, 91.099, 91.837), "rest_rotation": -12.865},
-    {"id": "1-2", "node": "1208:3592", "icon": "runner",
-     "box": (283, 122, 81.913, 81.913), "rest_rotation": 19.826},
-    {"id": "1-4", "node": "1208:3617", "icon": "shield",
-     "box": (233, 332, 63.466, 63.466), "rest_rotation": 27.715},
-    {"id": "1-3", "node": "1208:3642", "icon": "award",
-     "box": (57, 325, 64, 64), "rest_rotation": 0},
-]
-
-# Sprite crops, keyed by the name used in OBJECTS[*]["icon"].
-#   sheet, background-size %, background-position %
-# The crop in sheet pixels is independent of the box it was measured in: the
-# box width cancels out of `crop_x = box_w * (-left/100) / scale`, so one crop
-# serves every object that reuses the sprite.
-SPRITES = {
-    "award": ("sprite-a.png", (405.98, 135.58), (-287.85, -13.67)),
-    "shield": ("sprite-a.png", (412.93, 137.64), (-155.89, -14.83)),
-    "runner": ("sprite-a.png", (407.5, 136.09), (-17.26, -13.35)),
-    "verified": ("sprite-b.png", (147.36, 145.48), (-22.91, -19.14)),
-    "check": ("sprite-c.png", (471.82, 174.6), (-360.97, -33.79)),
-    "price-tag": ("sprite-c.png", (469.66, 175.4), (-125.75, -34.4)),
-    "wallet": ("sprite-c.png", (470.74, 175.0), (-9.91, -34.09)),
-    "discount": ("sprite-c.png", (468.58, 174.6), (-242.89, -34.01)),
-}
-
-
-# The four `objects N` wrapper frames, from get_metadata. Unlike the per-node
-# boxes these are trustworthy, and they pin the objects down: each group box
-# is exactly the union of its children, so check_groups() will catch a bad
-# origin the moment one is introduced.
-OBJECT_GROUPS = {
-    "1": (6, 76.00001525878906, 358.91265869140625, 319.46630859375),
-    "2": (28.92919921875, 102.99995422363281, 326.7273864746094, 255.3642578125),
-    "3": (9.750887870788574, 117.733154296875, 342.4400329589844, 277.08905029296875),
-    "4": (18, 100.00016784667969, 330.81622314453125, 295.4653015136719),
-}
+# The sixteen floating objects were removed when the header shrank to 265:
+# at that height there is no room for them to fly in and settle without
+# colliding with the tag and the word. The sprite WebPs stay in public/hero —
+# regenerating them needs the Figma sheets, which the MCP quota makes
+# expensive to re-fetch — and scripts/extract-hero-objects.py still builds
+# them if the objects ever come back.
+OBJECTS: list[dict] = []
+OBJECT_GROUPS: dict[str, tuple] = {}
 
 
 def check_groups(tolerance=0.01):
-    """Each group box must be the union of its children's boxes."""
+    """Each group box must be the union of its children's boxes.
+
+    Kept, and kept passing trivially, because it is what caught get_metadata
+    disagreeing with the render for 14 of the 16 objects. If objects return,
+    restore OBJECT_GROUPS and this guards them again.
+    """
     problems = []
     for phase, (gx, gy, gw, gh) in OBJECT_GROUPS.items():
         members = [o for o in OBJECTS if o["id"].startswith(f"{phase}-")]
+        if not members:
+            continue
         x0 = min(o["box"][0] for o in members)
         y0 = min(o["box"][1] for o in members)
         x1 = max(o["box"][0] + o["box"][2] for o in members)

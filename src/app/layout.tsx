@@ -53,10 +53,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: CITY_FLAG }} />
       </head>
       <body className="min-h-full bg-gray-light-mode-25 text-textcolor-grey-900-primary">
-        {/* Locked to a fixed 360px mobile frame. Centring it on a tinted
-            backdrop keeps the frame edges visible when reviewing on a desktop
-            screen. Responsive breakpoints come later. */}
-        <div className="mx-auto flex min-h-screen w-(--container-frame) flex-col bg-base-white">
+        {/* 360 mobile frame; at xl (1280) it opens to the web artboard with a
+            64px gutter each side, which leaves a 1152 content box — exactly
+            the width of Figma's `header/ animation-web` frame, so the header
+            fills it rather than being scaled to it.
+
+            The breakpoint is xl, not md, because 1280 is the only desktop
+            artboard there is: between 768 and 1280 a card would get desktop
+            type and a fixed 336 banner inside a column narrower than 368,
+            which clipped the artwork and wrapped the title. Below 1280 every
+            screen stays the 360 frame exactly.
+
+            The animated header and the listing cards are responsive so far;
+            the other sections are still built to 360 and are unchanged. */}
+        <div className="mx-auto flex min-h-screen w-full max-w-(--container-frame) flex-col bg-base-white xl:max-w-(--container-web) xl:px-7xl">
           {children}
         </div>
       </body>
