@@ -547,6 +547,16 @@ body {
   border-radius: var(--radius-md);
 }
 
+/* No visible scrollbars anywhere — page, carousels, sheets. Scrolling by
+   touch, wheel, trackpad and keyboard is unaffected. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
